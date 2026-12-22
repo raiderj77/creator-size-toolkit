@@ -439,3 +439,7 @@ input[type="range"] {
     grid-template-columns: 1fr;
   }
 }
+
+button.button {
+  border: 0;
+}

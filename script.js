@@ -27,6 +27,10 @@ function parsePositiveNumber(input, fallback) {
   return value > 0 ? value : fallback;
 }
 
+function toPixels(value) {
+  return Math.max(1, Math.round(value));
+}
+
 function setPresetRatio(value) {
   if (value === "custom") {
     return;
@@ -48,18 +52,18 @@ function updateCalculator() {
   const ratioText = `${Math.round(width / simplified)}:${Math.round(height / simplified)}`;
   currentRatio.textContent = ratioText;
 
-  const scaledWidth = Math.round(width * scale);
-  const scaledHeight = Math.round(height * scale);
+  const scaledWidth = toPixels(width * scale);
+  const scaledHeight = toPixels(height * scale);
   scaledDimensions.textContent = `${scaledWidth} x ${scaledHeight}`;
   scaleValue.textContent = `${scaleInput.value}%`;
 
   const targetRatio = ratioWidth / ratioHeight;
   let cropWidth = width;
-  let cropHeight = Math.round(width / targetRatio);
+  let cropHeight = toPixels(width / targetRatio);
 
   if (cropHeight > height) {
     cropHeight = height;
-    cropWidth = Math.round(height * targetRatio);
+    cropWidth = toPixels(height * targetRatio);
   }
 
   cropDimensions.textContent = `${cropWidth} x ${cropHeight}`;
@@ -85,7 +89,14 @@ if (
     updateCalculator();
   });
 
-  [widthInput, heightInput, ratioWidthInput, ratioHeightInput, scaleInput].forEach((element) => {
+  [ratioWidthInput, ratioHeightInput].forEach((element) => {
+    element.addEventListener("input", () => {
+      presetSelect.value = "custom";
+      updateCalculator();
+    });
+  });
+
+  [widthInput, heightInput, scaleInput].forEach((element) => {
     element.addEventListener("input", updateCalculator);
   });
 
